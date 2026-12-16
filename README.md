@@ -18,6 +18,11 @@ ALVR client implementation for iOS. <a href="https://github.com/kotleni/iPhoneVR
 ### Building
 See the [Building](https://github.com/alvr-org/alvr-visionos/wiki/Building) wiki page from alvr-visionos repo.
 
+The xtool iOS artifact workflow uses a self-hosted Linux runner labeled `xtool`.
+It must have xtool, Swift with the Darwin SDK, Wine with the Metal toolchain,
+and `llvm-install-name-tool` installed. The Linux build omits the app asset
+catalogs and launch storyboard because xtool does not compile them on Linux.
+
 ### Screenshots
 *Lobby UI with settings*<br>
 <img src="https://github.com/kotleni/iPhoneVR/assets/38311102/012f84d1-cdb3-48dd-8b77-00680d4fda76" width=450>

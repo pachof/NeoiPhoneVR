@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: [self-hosted, linux, xtool]
     timeout-minutes: 90
     steps:
       - name: Checkout with ALVR submodule
@@ -23,10 +23,15 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Install xtool beta
+      - name: Verify Linux build toolchain
         run: |
-          brew install xtool-org/tap/xtool@beta
+          set -euo pipefail
+          command -v xtool
+          command -v swift
+          command -v wine
+          command -v llvm-install-name-tool
           xtool --help
+          swift sdk list | grep -iq darwin
 
       - name: Install Rust and iOS target
         uses: dtolnay/rust-toolchain@stable
@@ -38,8 +43,11 @@ jobs:
 
       - name: Build ALVR iOS core
         run: |
-          chmod +x build_and_repack.sh repack_alvr_client.sh
+          chmod +x build_and_repack.sh repack_alvr_client.sh repack_alvr_client_linux.sh
           ./build_and_repack.sh
+
+      - name: Exclude unsupported Linux resources
+        run: python3 .github/scripts/prepare-xtool-linux.py
 
       - name: Build unsigned iOS IPA with xtool
         run: |
