@@ -14,8 +14,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: [self-hosted, linux, xtool]
-    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Checkout with ALVR submodule
         uses: actions/checkout@v4
@@ -23,14 +23,59 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Verify Linux build toolchain
+      - name: Install Linux build dependencies
         run: |
           set -euo pipefail
-          command -v xtool
-          command -v swift
-          command -v wine
-          command -v llvm-install-name-tool
-          xtool --help
+          sudo apt-get update
+          sudo apt-get install -y wine
+
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.4"
+
+      - name: Install xtool
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            https://github.com/xtool-org/xtool/releases/download/2.0.0-beta.2/xtool-x86_64.AppImage \
+            --output "$RUNNER_TEMP/xtool.AppImage"
+          chmod +x "$RUNNER_TEMP/xtool.AppImage"
+          cd "$RUNNER_TEMP"
+          ./xtool.AppImage --appimage-extract
+          mkdir -p "$RUNNER_TEMP/xtool-bin"
+          printf '#!/bin/sh\nexec "%s" "$@"\n' \
+            "$RUNNER_TEMP/squashfs-root/AppRun" \
+            > "$RUNNER_TEMP/xtool-bin/xtool"
+          chmod +x "$RUNNER_TEMP/xtool-bin/xtool"
+          echo "$RUNNER_TEMP/xtool-bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/xtool-bin/xtool" --help
+
+      - name: Download private iOS SDK and Metal toolchain
+        env:
+          DARWIN_SDK_URL: ${{ secrets.XTOOL_DARWIN_SDK_URL }}
+          DARWIN_SDK_TOKEN: ${{ secrets.XTOOL_DARWIN_SDK_TOKEN }}
+          METAL_INSTALLER_URL: ${{ secrets.XTOOL_METAL_INSTALLER_URL }}
+          METAL_INSTALLER_TOKEN: ${{ secrets.XTOOL_METAL_INSTALLER_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$DARWIN_SDK_URL" || -z "$DARWIN_SDK_TOKEN" \
+            || -z "$METAL_INSTALLER_URL" || -z "$METAL_INSTALLER_TOKEN" ]]; then
+            echo "Configure all four required XTOOL_* Actions secrets before running this workflow." >&2
+            exit 1
+          fi
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer $DARWIN_SDK_TOKEN" \
+            "$DARWIN_SDK_URL" \
+            --output "$RUNNER_TEMP/darwin.xtoolsdk"
+          curl --fail --location --silent --show-error \
+            --header "Authorization: Bearer $METAL_INSTALLER_TOKEN" \
+            "$METAL_INSTALLER_URL" \
+            --output "$RUNNER_TEMP/metal-toolchain.exe"
+          test -s "$RUNNER_TEMP/darwin.xtoolsdk"
+          test -s "$RUNNER_TEMP/metal-toolchain.exe"
+          xtool sdk install "$RUNNER_TEMP/darwin.xtoolsdk"
+          xtool metal-toolchain install "$RUNNER_TEMP/metal-toolchain.exe"
           swift sdk list | grep -iq darwin
 
       - name: Install Rust and iOS target
