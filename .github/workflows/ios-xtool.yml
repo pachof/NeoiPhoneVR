@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           xtool dev build \
-            --configuration Release \
+            --configuration release \
             --triple arm64-apple-ios \
             --ipa
           test -s xtool/ALVRClient.ipa
@@ -57,3 +57,4 @@ jobs:
           path: xtool/ALVRClient.ipa
           if-no-files-found: error
           retention-days: 14
+
