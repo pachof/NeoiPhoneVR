@@ -27,6 +27,19 @@ second must serve Apple's Metal Developer Tools Windows installer. The Linux
 build omits the app asset catalogs and launch storyboard because xtool does
 not compile them on Linux.
 
+For a local Linux build, install xtool, Swift, Rust, Wine, and the Darwin SDK.
+Install the Metal Developer Tools installer if it is not already configured,
+then run:
+
+```sh
+./build_linux.sh --sdk /path/to/darwin.xtoolsdk \
+  --metal-installer /path/to/metal-toolchain.exe
+```
+
+Omit either option if that component is already installed in xtool. The script
+builds the ALVR core and writes the unsigned IPA to `xtool/ALVRClient.ipa`;
+it restores the Xcode project file after the build.
+
 ### Screenshots
 *Lobby UI with settings*<br>
 <img src="https://github.com/kotleni/iPhoneVR/assets/38311102/012f84d1-cdb3-48dd-8b77-00680d4fda76" width=450>

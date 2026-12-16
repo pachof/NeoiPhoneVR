@@ -76,32 +76,16 @@ jobs:
           test -s "$RUNNER_TEMP/metal-toolchain.exe"
           xtool sdk install "$RUNNER_TEMP/darwin.xtoolsdk"
           xtool metal-toolchain install "$RUNNER_TEMP/metal-toolchain.exe"
-          swift sdk list | grep -iq darwin
+          sdk_list="$(swift sdk list)"
+          grep -iq darwin <<<"$sdk_list"
 
       - name: Install Rust and iOS target
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-ios
 
-      - name: Install cbindgen
-        run: cargo install cbindgen --locked
-
-      - name: Build ALVR iOS core
-        run: |
-          chmod +x build_and_repack.sh repack_alvr_client.sh repack_alvr_client_linux.sh
-          ./build_and_repack.sh
-
-      - name: Exclude unsupported Linux resources
-        run: python3 .github/scripts/prepare-xtool-linux.py
-
-      - name: Build unsigned iOS IPA with xtool
-        run: |
-          set -euo pipefail
-          xtool dev build \
-            --configuration release \
-            --triple arm64-apple-ios \
-            --ipa
-          test -s xtool/ALVRClient.ipa
+      - name: Build unsigned iOS IPA
+        run: ./build_linux.sh
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
