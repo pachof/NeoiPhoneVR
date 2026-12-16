@@ -13,7 +13,8 @@ Options:
   -h, --help              Show this help.
 
 Without these options, the script requires the Darwin SDK and Metal toolchain
-to already be installed in xtool.
+to already be installed. If Metal is missing, xtool reports that during the
+build.
 EOF
 }
 
@@ -92,12 +93,6 @@ fi
 
 if [[ -n "$metal_installer_path" ]]; then
     xtool metal-toolchain install "$metal_installer_path"
-fi
-
-metal_status="$(xtool metal-toolchain status)"
-if ! grep -qi "status: installed" <<<"$metal_status"; then
-    echo "Metal toolchain is missing. Pass --metal-installer /path/to/installer.exe." >&2
-    exit 1
 fi
 
 project_file="$repo_root/ALVRClient.xcodeproj/project.pbxproj"

@@ -36,9 +36,10 @@ then run:
   --metal-installer /path/to/metal-toolchain.exe
 ```
 
-Omit either option if that component is already installed in xtool. The script
-builds the ALVR core and writes the unsigned IPA to `xtool/ALVRClient.ipa`;
-it restores the Xcode project file after the build.
+Omit either option if that component is already installed. If Metal is missing,
+xtool reports that when compiling. The script builds the ALVR core and writes
+the unsigned IPA to `xtool/ALVRClient.ipa`; it restores the Xcode project file
+after the build.
 
 ### Screenshots
 *Lobby UI with settings*<br>
