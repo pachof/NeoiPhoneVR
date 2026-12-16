@@ -28,7 +28,11 @@ cargo build \
     cbindgen --config cbindgen.toml --crate alvr_client_core --output ../../alvr_client_core.h
 )
 
-./repack_alvr_client.sh
+if [[ "$(uname -s)" == "Linux" ]]; then
+    ./repack_alvr_client_linux.sh
+else
+    ./repack_alvr_client.sh
+fi
 
 # The generated XCFramework is retained for the following Xcode build.
 cargo clean --manifest-path ALVR/Cargo.toml
